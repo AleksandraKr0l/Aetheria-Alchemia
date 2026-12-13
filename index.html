@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="pl" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AETHERIA // ALCHEMIA — SPA & Gra Alchemiczna</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js" defer></script>
+  <link rel="stylesheet" href="./css/style.css" />
+  <script src="./js/game.js" defer></script>
+  <script src="./js/app.js" defer></script>
+</head>
+<body>
+  <!-- Animowane tło cząsteczkowe i poświata -->
+  <canvas id="bg-particles" aria-hidden="true"></canvas>
+  <div class="ambient-glow glow-cyan" aria-hidden="true"></div>
+  <div class="ambient-glow glow-purple" aria-hidden="true"></div>
+  <div class="ambient-glow glow-gold" aria-hidden="true"></div>
+
+  <!-- Przyklejony pasek nawigacji SPA -->
+  <header class="navbar glass-panel">
+    <div class="nav-inner">
+      <a href="#prompt" class="brand" data-tab="prompt">
+        <span class="brand-icon"><i data-lucide="flask-conical"></i></span>
+        <span class="brand-text">
+          <strong>AETHERIA</strong>
+          <small>ALCHEMIA SPA</small>
+        </span>
+      </a>
+
+      <nav class="nav-tabs" aria-label="Nawigacja główna">
+        <button class="nav-tab active" data-tab="prompt" type="button">
+          <i data-lucide="file-text"></i>
+          <span>Prompt</span>
+        </button>
+        <button class="nav-tab" data-tab="code" type="button">
+          <i data-lucide="code-2"></i>
+          <span>Kod źródłowy</span>
+        </button>
+        <button class="nav-tab" data-tab="game" type="button">
+          <i data-lucide="sparkles"></i>
+          <span>Gra: Alchemia</span>
+        </button>
+        <button class="nav-tab" data-tab="about" type="button">
+          <i data-lucide="compass"></i>
+          <span>O projekcie</span>
+        </button>
+      </nav>
+
+      <button id="theme-toggle-btn" class="theme-toggle" type="button" aria-label="Zmień motyw jasny/ciemny">
+        <i data-lucide="sun"></i>
+        <span id="theme-toggle-label">Jasny</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Kontener podstron -->
+  <main class="main-container">
+    <!-- Zakładka 1: Prompt -->
+    <section id="view-prompt" class="view active" aria-label="Prompt">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">Specyfikacja wejściowa</span>
+          <h1>Prompt projektowy</h1>
+        </div>
+        <button id="copy-prompt-btn" class="btn btn-gold" type="button">
+          <i data-lucide="copy"></i>
+          <span>Kopiuj prompt</span>
+        </button>
+      </div>
+
+      <article class="glass-panel prompt-card">
+        <div class="prompt-toolbar">
+          <span class="badge"><i data-lucide="scroll-text"></i> Instrukcja bazowa</span>
+          <span id="prompt-copy-status" class="copy-feedback" aria-live="polite"></span>
+        </div>
+        <pre id="prompt-text" class="prompt-body"></pre>
+      </article>
+
+      <div id="prompt-highlights" class="highlights-grid"></div>
+    </section>
+
+    <!-- Zakładka 2: Kod źródłowy -->
+    <section id="view-code" class="view" aria-label="Kod źródłowy">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">Przeglądarka plików IDE</span>
+          <h1>Kod źródłowy projektu</h1>
+        </div>
+        <button id="copy-code-btn" class="btn btn-cyan" type="button">
+          <i data-lucide="copy"></i>
+          <span>Kopiuj kod</span>
+        </button>
+      </div>
+
+      <div class="ide-shell glass-panel">
+        <aside class="ide-sidebar">
+          <div class="ide-sidebar-title">
+            <i data-lucide="folder-tree"></i>
+            <span>EKSPLORATOR</span>
+          </div>
+          <div id="ide-file-list" class="ide-file-list" role="tablist"></div>
+        </aside>
+
+        <div class="ide-editor">
+          <div id="ide-top-tabs" class="ide-top-tabs"></div>
+          <div class="ide-meta-bar">
+            <span id="ide-active-path" class="mono-path"></span>
+            <span id="ide-line-count" class="mono-meta"></span>
+          </div>
+          <div class="code-viewport">
+            <div id="code-line-numbers" class="line-numbers" aria-hidden="true"></div>
+            <pre class="code-pre"><code id="code-content" class="code-block"></code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Zakładka 3: Gra Alchemia -->
+    <section id="view-game" class="view" aria-label="Gra: Alchemia">
+      <div class="section-header game-header">
+        <div>
+          <span class="eyebrow">Laboratorium transmutacji</span>
+          <h1>Gra: Alchemia</h1>
+        </div>
+
+        <div class="game-actions">
+          <button id="sound-toggle-btn" class="btn btn-ghost" type="button" title="Włącz lub wycisz dźwięk">
+            <i data-lucide="volume-2"></i>
+            <span>Dźwięk: ON</span>
+          </button>
+          <button id="hint-btn" class="btn btn-gold" type="button">
+            <i data-lucide="lightbulb"></i>
+            <span>Podpowiedź</span>
+          </button>
+          <button id="clear-board-btn" class="btn btn-ghost" type="button">
+            <i data-lucide="trash-2"></i>
+            <span>Wyczyść stół</span>
+          </button>
+          <button id="reset-progress-btn" class="btn btn-danger" type="button">
+            <i data-lucide="rotate-ccw"></i>
+            <span>Resetuj postęp</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="hint-banner" class="hint-banner glass-panel hidden" role="status"></div>
+
+      <div class="game-layout">
+        <!-- Lewa / górna strefa: Stół alchemiczny -->
+        <div class="workbench-column">
+          <div id="alchemy-board" class="alchemy-board glass-panel" tabindex="0" aria-label="Stół alchemiczny">
+            <div class="board-overlay-hint" id="board-empty-hint">
+              <i data-lucide="flame"></i>
+              <p>Przeciągnij żywioły z Księgi Odkryć na stół lub kliknij element, aby dodać go do kotła.</p>
+              <span>Upuść jeden element na drugi, aby wywołać transmutację.</span>
+            </div>
+            <div id="board-entities" class="board-entities"></div>
+            <div id="board-effects" class="board-effects" aria-hidden="true"></div>
+          </div>
+
+          <!-- Panel encyklopedii wybranego elementu -->
+          <aside id="encyclopedia-card" class="encyclopedia-card glass-panel">
+            <div class="enc-header">
+              <span class="badge"><i data-lucide="book-open"></i> Encyklopedia elementu</span>
+              <span id="enc-category" class="enc-category">—</span>
+            </div>
+            <div id="enc-body" class="enc-body">
+              <p class="muted">Kliknij dowolny odkryty element w Księdze Odkryć, aby zobaczyć jego opis oraz receptury, z których powstaje.</p>
+            </div>
+          </aside>
+        </div>
+
+        <!-- Prawa / dolna strefa: Księga Odkryć -->
+        <aside class="grimoire-panel glass-panel">
+          <div class="grimoire-top">
+            <div class="progress-row">
+              <span class="grimoire-title"><i data-lucide="book-marked"></i> Księga Odkryć</span>
+              <strong id="progress-counter" class="progress-counter">Odkryto: 4 / 68</strong>
+            </div>
+            <div class="progress-bar-track">
+              <div id="progress-bar-fill" class="progress-bar-fill" style="width: 6%;"></div>
+            </div>
+
+            <div class="search-box">
+              <i data-lucide="search"></i>
+              <input id="element-search" type="search" placeholder="Szukaj elementu..." autocomplete="off" />
+            </div>
+
+            <div id="category-filters" class="category-filters" role="group" aria-label="Filtr kategorii"></div>
+          </div>
+
+          <div id="discovered-list" class="discovered-list" role="list"></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Zakładka 4: O projekcie -->
+    <section id="view-about" class="view" aria-label="O projekcie">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">Kulisy powstania</span>
+          <h1>O projekcie</h1>
+        </div>
+      </div>
+
+      <div class="about-grid">
+        <article class="glass-panel author-card">
+          <div class="author-badge"><i data-lucide="award"></i> Autorka projektu</div>
+          <h2 class="author-name">Aleksandra Król</h2>
+          <p class="author-desc">
+            Projekt powstał jako autorska aplikacja webowa łącząca estetykę alchemicznego Dark Mode i jasnego motywu dziennego z interaktywną grą logiczną oraz wbudowanym podglądem kodu źródłowego.
+          </p>
+        </article>
+
+        <article class="glass-panel tech-card">
+          <h3><i data-lucide="cpu"></i> Użyte modele i technologie</h3>
+          <ul class="tech-list">
+            <li><strong>Model językowy AI:</strong> wsparcie przy projektowaniu architektury SPA, drzewa receptur, logiki gry i struktury stylów.</li>
+            <li><strong>HTML5:</strong> semantyczna struktura widoków, dostępność i obsługa zdarzeń drag-and-drop / pointer.</li>
+            <li><strong>CSS3:</strong> zmienne CSS dla motywów jasnego i ciemnego, <code>backdrop-filter: blur()</code>, gradienty, animacje i RWD.</li>
+            <li><strong>Vanilla JavaScript (ES6+):</strong> przełącznik motywów, modułowa logika gry, wyszukiwarka, <code>localStorage</code> oraz <code>&lt;canvas&gt;</code>.</li>
+            <li><strong>Web Audio API:</strong> synteza akordów i efektów dźwiękowych w czasie rzeczywistym bez zewnętrznych plików MP3.</li>
+          </ul>
+        </article>
+      </div>
+
+      <article class="glass-panel timeline-section">
+        <h3><i data-lucide="git-commit-horizontal"></i> Proces powstawania — krok po kroku</h3>
+        <ol id="project-timeline" class="timeline-list"></ol>
+      </article>
+    </section>
+  </main>
+
+  <!-- Powiadomienie o odkryciu nowego elementu -->
+  <div id="discovery-toast" class="discovery-toast hidden" role="alert" aria-live="assertive">
+    <canvas id="toast-particles" width="220" height="120"></canvas>
+    <div class="toast-content">
+      <span class="toast-tag"><i data-lucide="sparkles"></i> NOWE ODKRYCIE!</span>
+      <div id="toast-element-name" class="toast-title"></div>
+      <div id="toast-recipe-line" class="toast-sub"></div>
+    </div>
+  </div>
+</body>
+</html>
